@@ -92,15 +92,19 @@
           //     createElement('i', { children: [slot] })
           //   ]
           // })
-          console.log(span);
 
-          slot.addEventListener("slotchange", function (e) {
-            const nodes = slot.assignedNodes();
-            console.log("host text: ", parseInt(nodes[0].textContent));
-            nodes[0].textContent = timeAgo(
-              new Date(`${parseInt(nodes[0].textContent)}-1-1`),
-            );
-          });
+          // Render into the shadow DOM and leave the slotted year alone. Safari
+          // fires slotchange again when slotted text changes, so writing the
+          // result back there would re-parse "7 years ago" as the year 7.
+          slot.addEventListener(
+            "slotchange",
+            () => {
+              const year = parseInt(this.textContent);
+              if (Number.isNaN(year)) return;
+              span.textContent = timeAgo(new Date(year, 0, 1));
+            },
+            { once: true },
+          );
 
           const shadowRoot = this.attachShadow({ mode: "open" });
           shadowRoot.appendChild(span);
@@ -182,7 +186,7 @@
     <p>various projects by <a href="https://twitter.com/aykev">@aykev</a></p>
     <ul>
       <li>
-        <a href="https://pamba-c5951.web.app/"><i>unnamed web daw</i></a>
+        <a href="https://pamba-c5951.web.app/">miniDAW</a>
         - an experiment in building a
         <a href="https://en.wikipedia.org/wiki/Digital_audio_workstation"
           >DAW</a
@@ -205,7 +209,7 @@
         <i>(ongoing)</i>
       </li>
       <li>
-        <a href="https://aykev.dev/ukulele-tool/">ukulele chord chart</a>
+        <a href="https://aykev.dev/ukulele-tool/">Ukulele Chords</a>
         - diagrams for 108 ukulele chords in GCEA tuning, tap any of them to
         hear it
       </li>
@@ -245,10 +249,6 @@
         <a href="https://github.com/mrkev/fuseom">fuseom</a>
         - a JavaScript object model for filesystems in userspace
       </li>
-      <li>
-        <a href="https://aykev.dev/cornell/">./cornell</a>
-        - CLI for Cornell University-related things
-      </li>
     </ul>
     <p>archived/deprecated:</p>
     <ul>
@@ -275,6 +275,11 @@
       <li>
         <a href="https://www.npmjs.com/package/fb-falafel">fb-falafel</a>
         - a CLI for Facebook
+        <ago-year>2015</ago-year>
+      </li>
+      <li>
+        <a href="https://aykev.dev/cornell/">./cornell</a>
+        - CLI for Cornell University-related things
         <ago-year>2015</ago-year>
       </li>
       <li>
